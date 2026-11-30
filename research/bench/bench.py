@@ -401,7 +401,7 @@ def main():
     per_level = {}
     if levels:
         passes = [[] for _ in range(a.repeats)]
-        walls = []
+        walls = [0.0] * a.repeats
         with GpuMemSampler(a.gpu_index) as mem:
             for c in sorted(levels):
                 stream = load_stream(items, c, a.min_requests_per_slot)
@@ -411,7 +411,7 @@ def main():
                 for rep in range(a.repeats):
                     res, wall = run_pass(client, stream, c, label=f"p{rep}c{c}")
                     passes[rep] += res
-                    walls.append(wall)
+                    walls[rep] += wall
                     lv["pass_wall_s"].append(wall)
                     lv["steady"].append(steady_throughput(res, c))
                 lv["output_tokens"] = sum(r["completion_tokens"] for r in passes[0] if r["level"] == c)
